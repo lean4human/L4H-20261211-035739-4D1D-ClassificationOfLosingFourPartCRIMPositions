@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-035739-4D1D-ClassificationOfLosingFourPartCRIMPositions",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "CRIM: a position is a partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ with $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row or one column of the Young diagram and joins the remaining pieces (deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows). Normal play: the player unable to move loses. $\\mathcal P$ is the set of losing positions (for the player to move), $\\mathcal N$ the winning ones; the empty partition is in $\\mathcal P$. Statement: for all $a\\ge b\\ge c\\ge d\\ge1$, $[a,b,c,d]\\in\\mathcal P$ if and only if $a$ is even and: if $d\\ge2$, then $b,c$ are not both odd; if $d=c=1$, then $b=1$ or $b$ is even; if $d=1,c=2$, then $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, then $b$ is odd. There is no bound on the part sizes.",
+          "title": "Classification of losing four-part CRIM positions",
+          "value": "Bašić–Gottlieb–Krnc asked (Section 5, Question 1) which four-part partitions are losing in CRIM. Examples: the partition with parts two, two, two and one is losing, but the partition with parts four, two, two and one is winning; the partition with parts six, four, three and two is losing, but the partition with parts four, three, three and two is winning.\n\nThe note proves the two-, three- and four-part classifications jointly by strong induction on the number of cells. It identifies every possible column move by the height at which it acts and gives an explicit winning move in each complementary case, using a thirteen-case winning-move table. Losing status follows because no follower of a claimed losing position is claimed losing."
+        },
+        "zh": {
+          "statement": "CRIM：局面是分拆 $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$，$\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$。一步棋删去 Young 图的一行或一列并把剩余部分拼接起来（删去第 $j$ 列即从每个长度 $\\ge j$ 的行中去掉一格，并舍去空行）。正常规则：无法走棋者输。$\\mathcal P$ 为（轮到走棋者）必败局面集合，$\\mathcal N$ 为必胜局面集合；空分拆属于 $\\mathcal P$。命题：对所有 $a\\ge b\\ge c\\ge d\\ge1$，$[a,b,c,d]\\in\\mathcal P$ 当且仅当 $a$ 为偶数且：若 $d\\ge2$，则 $b,c$ 不全为奇数；若 $d=c=1$，则 $b=1$ 或 $b$ 为偶数；若 $d=1,c=2$，则 $b\\ge3$ 或 $a=2$；若 $d=1,c\\ge3$，则 $b$ 为奇数。各部分大小没有上界。",
+          "title": "四部分 CRIM 必败局面的分类",
+          "value": "Bašić–Gottlieb–Krnc 在第5节问题1中询问哪些四部分分拆在 CRIM 中是必败的。例如部分为二、二、二、一的分拆是必败局面，而部分为四、二、二、一的分拆是必胜局面；部分为六、四、三、二的分拆是必败局面，而部分为四、三、三、二的分拆是必胜局面。\n\n本文对格子数用强归纳法同时证明两部分、三部分和四部分的分类。证明按高度识别每一种可能的列操作，并借助十三种情形的必胜着法表，在每个互补情形中给出显式必胜着法。必败性由此得出：被断言为必败的局面，其后继都不被断言为必败。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 56–57, 63–66, 41–42",
+        "path": "README.md",
+        "prior_credit": "First proved by Mehat (2026), Theorem 4; this alternative proof with explicit winning moves is by Haobo Ma and Wenlin Zhang. It builds on BGK (2026) Proposition 10 and Theorem 11 (corrected by Mehat at the partition with three parts equal to one).",
+        "revision": "806524fdead1855871a961eaf9263d367ea3e546",
+        "sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3"
+      },
+      "state": "preparing",
+      "target_digest": "640cda3d7bfe61d817bb11b9c1f776fbb9c1dc0a5eedfcdb53f4237e666b5616"
+    }
+  }
 }
