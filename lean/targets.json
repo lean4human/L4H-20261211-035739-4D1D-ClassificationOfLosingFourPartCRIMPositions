@@ -24,6 +24,30 @@
           "value": "Bašić–Gottlieb–Krnc 在第5节问题1中询问哪些四部分分拆在 CRIM 中是必败的。例如部分为二、二、二、一的分拆是必败局面，而部分为四、二、二、一的分拆是必胜局面；部分为六、四、三、二的分拆是必败局面，而部分为四、三、三、二的分拆是必胜局面。\n\n本文对格子数用强归纳法同时证明两部分、三部分和四部分的分类。证明按高度识别每一种可能的列操作，并借助十三种情形的必胜着法表，在每个互补情形中给出显式必胜着法。必败性由此得出：被断言为必败的局面，其后继都不被断言为必败。"
         }
       },
+      "review": {
+        "boundary_cases": "All parts may be equal (e.g. $[2,2,2,1]\\in\\mathcal P$, $[1,1,1,1]\\in\\mathcal N$); no upper bound on part sizes. The four ranges are disjoint and exhaustive for $d\\ge1$.",
+        "correspondence": {
+          "conclusion": "$[a,b,c,d]\\in\\mathcal P$ iff $a$ is even and: if $d\\ge2$, $b,c$ are not both odd; if $d=c=1$, $b=1$ or $b$ even; if $d=1,c=2$, $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, $b$ odd.",
+          "correspondence": "The game encoding matches the source move set: `crimColDel l j` subtracts one from every row of length ≥ j and drops zeros, which is exactly deletion of column j of the Young diagram with the pieces joined (the source's C_t description), and `crimFollowers` lists every row deletion (`eraseIdx`) and every column 1..λ₁. On positive lists every move removes at least one cell, so `crimLosingAux l.sum l` is fuel-independent and agrees with the normal-play P-set (fuel 0 only reaches `[]`, which is correctly losing). The statement quantifies `1 ≤ d ≤ c ≤ b ≤ a` exactly as 'a≥b≥c≥d≥1', and the right side `Even a ∧ (row d≥2 ∨ row d=c=1 ∨ row d=1,c=2 ∨ row d=1,c≥3)` reproduces the four disjoint table rows verbatim, including the `b=1` and `a=2` boundaries.",
+          "definitions": "CRIM: a position is an integer partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$, $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row (a part) or one column of the Young diagram and joins the remaining pieces; deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows. Normal play: the player with no move loses. $\\mathcal P$ = losing positions (the player to move loses); the empty partition is in $\\mathcal P$. A position is in $\\mathcal P$ iff no follower is in $\\mathcal P$.",
+          "hypotheses": "$a\\ge b\\ge c\\ge d\\ge1$.",
+          "reviewer": "site-review-n3U9kXGQbPLtob3J-Pnc6AKHAD77p3q4gI_e3vTAnDc",
+          "scope": "Original curated target direct-bcc46d8a2725ec7dc86b42a2 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "CRIM: a position is a partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ with $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row or one column of the Young diagram and joins the remaining pieces (deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows). Normal play: the player unable to move loses. $\\mathcal P$ is the set of losing positions (for the player to move), $\\mathcal N$ the winning ones; the empty partition is in $\\mathcal P$. Statement: for all $a\\ge b\\ge c\\ge d\\ge1$, $[a,b,c,d]\\in\\mathcal P$ if and only if $a$ is even and: if $d\\ge2$, then $b,c$ are not both odd; if $d=c=1$, then $b=1$ or $b$ is even; if $d=1,c=2$, then $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, then $b$ is odd. There is no bound on the part sizes."
+        },
+        "dependencies": "Two-part classification (BGK Proposition 10) and corrected three-part criterion (BGK Theorem 11 corrected at $[1,1,1]$, Mehat Corollary 25), both reproved jointly by strong induction on cells with the thirteen-case winning-move table; Sprague–Grundy mex description.",
+        "domains": "$a,b,c,d$ natural numbers.",
+        "evidence": {
+          "audit_sha256": "0b4027dbb8121ae12e8b744c466b5b2dfa3af1c74e1957d998df60dd1b1509e2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "e73e09fe5435afd2f6b2a63bbb76e6264ca7394cb5d498c8d4ede92a34892bae"
+        },
+        "nonvacuity": "Source examples: $[2,2,2,1]\\in\\mathcal P$ but $[4,2,2,1]\\in\\mathcal N$; $[6,4,3,2]\\in\\mathcal P$ whereas $[4,3,3,2]\\in\\mathcal N$. Both sides of the iff are realized.",
+        "preparer": "site-publication-806524fdead1855871a961eaf9263d367ea3e546",
+        "reviewer": "site-review-n3U9kXGQbPLtob3J-Pnc6AKHAD77p3q4gI_e3vTAnDc",
+        "source_sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3",
+        "target_digest": "640cda3d7bfe61d817bb11b9c1f776fbb9c1dc0a5eedfcdb53f4237e666b5616"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "806524fdead1855871a961eaf9263d367ea3e546",
         "sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "640cda3d7bfe61d817bb11b9c1f776fbb9c1dc0a5eedfcdb53f4237e666b5616"
     }
   }
