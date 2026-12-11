@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "CRIM: a position is a partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ with $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row or one column of the Young diagram and joins the remaining pieces (deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows). Normal play: the player unable to move loses. $\\mathcal P$ is the set of losing positions (for the player to move), $\\mathcal N$ the winning ones; the empty partition is in $\\mathcal P$. Statement: for all $a\\ge b\\ge c\\ge d\\ge1$, $[a,b,c,d]\\in\\mathcal P$ if and only if $a$ is even and: if $d\\ge2$, then $b,c$ are not both odd; if $d=c=1$, then $b=1$ or $b$ is even; if $d=1,c=2$, then $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, then $b$ is odd. There is no bound on the part sizes.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- CRIM (note.tex, Section 1): a position is a partition, encoded as a list of\n-- positive parts in nonincreasing order. A move deletes one row (a part) or one\n-- column of the Young diagram and joins the remaining pieces.\n\n-- Deletion of column `j` (1-indexed) of the Young diagram: every row of length\n-- at least `j` loses one cell; rows that become empty are discarded.\ndef crimColDel (l : List ℕ) (j : ℕ) : List ℕ :=\n  (l.map fun x => if j ≤ x then x - 1 else x).filter (fun x => x ≠ 0)\n\n-- All followers: delete row `i` (for each row), or delete column `j`\n-- for each column `1 ≤ j ≤ λ₁` (here `λ₁ = l.foldr max 0`).\ndef crimFollowers (l : List ℕ) : List (List ℕ) :=\n  ((List.range l.length).map fun i => l.eraseIdx i) ++\n  ((List.range' 1 (l.foldr max 0)).map fun j => crimColDel l j)\n\n-- Normal-play losing positions, by recursion with a fuel bound. Every move\n-- removes at least one cell, so fuel `l.sum` (the number of cells) suffices\n-- and the value does not depend on the fuel once it is at least `l.sum`.\ndef crimLosingAux : ℕ → List ℕ → Prop\n  | 0, _ => True\n  | n + 1, l => ∀ m ∈ crimFollowers l, ¬ crimLosingAux n m\n\n-- `l ∈ 𝒫` (the player to move loses).\ndef crimLosing (l : List ℕ) : Prop := crimLosingAux l.sum l\n\n-- Theorem 1 (Mehat (2026), Theorem 4), reproved in note.tex.\ndef wishpool_target_prop : Prop :=\n  ∀ a b c d : ℕ, 1 ≤ d → d ≤ c → c ≤ b → b ≤ a →\n    (crimLosing [a, b, c, d] ↔\n      Even a ∧\n        ((2 ≤ d ∧ ¬ (Odd b ∧ Odd c)) ∨\n         (d = 1 ∧ c = 1 ∧ (b = 1 ∨ Even b)) ∨\n         (d = 1 ∧ c = 2 ∧ (3 ≤ b ∨ a = 2)) ∨\n         (d = 1 ∧ 3 ≤ c ∧ Odd b)))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-806524fdead1855871a961eaf9263d367ea3e546",
+  "reading": {
+    "en": {
+      "contribution": "The note proves the two-, three- and four-part classifications jointly by strong induction on the number of cells. It identifies every possible column move by the height at which it acts and gives an explicit winning move in each complementary case, using a thirteen-case winning-move table. Losing status follows because no follower of a claimed losing position is claimed losing.",
+      "credit": "First proved by Mehat (2026), Theorem 4; this alternative proof with explicit winning moves is by Haobo Ma and Wenlin Zhang. It builds on BGK (2026) Proposition 10 and Theorem 11 (corrected by Mehat at the partition with three parts equal to one).",
+      "motivation": "Bašić–Gottlieb–Krnc asked (Section 5, Question 1) which four-part partitions are losing in CRIM. Examples: the partition with parts two, two, two and one is losing, but the partition with parts four, two, two and one is winning; the partition with parts six, four, three and two is losing, but the partition with parts four, three, three and two is winning.",
+      "statement": "CRIM: a position is a partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ with $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row or one column of the Young diagram and joins the remaining pieces (deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows). Normal play: the player unable to move loses. $\\mathcal P$ is the set of losing positions (for the player to move), $\\mathcal N$ the winning ones; the empty partition is in $\\mathcal P$. Statement: for all $a\\ge b\\ge c\\ge d\\ge1$, $[a,b,c,d]\\in\\mathcal P$ if and only if $a$ is even and: if $d\\ge2$, then $b,c$ are not both odd; if $d=c=1$, then $b=1$ or $b$ is even; if $d=1,c=2$, then $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, then $b$ is odd. There is no bound on the part sizes.",
+      "title": "Classification of losing four-part CRIM positions"
+    },
+    "zh": {
+      "contribution": "本文对格子数用强归纳法同时证明两部分、三部分和四部分的分类。证明按高度识别每一种可能的列操作，并借助十三种情形的必胜着法表，在每个互补情形中给出显式必胜着法。必败性由此得出：被断言为必败的局面，其后继都不被断言为必败。",
+      "credit": "该结果首先由 Mehat (2026) 在定理4中证明；带显式必胜着法的另一证明由 Haobo Ma 与 Wenlin Zhang 给出。证明依赖 BGK (2026) 的命题10与定理11（Mehat 在三个部分均为一的分拆处作了修正）。",
+      "motivation": "Bašić–Gottlieb–Krnc 在第5节问题1中询问哪些四部分分拆在 CRIM 中是必败的。例如部分为二、二、二、一的分拆是必败局面，而部分为四、二、二、一的分拆是必胜局面；部分为六、四、三、二的分拆是必败局面，而部分为四、三、三、二的分拆是必胜局面。",
+      "statement": "CRIM：局面是分拆 $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$，$\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$。一步棋删去 Young 图的一行或一列并把剩余部分拼接起来（删去第 $j$ 列即从每个长度 $\\ge j$ 的行中去掉一格，并舍去空行）。正常规则：无法走棋者输。$\\mathcal P$ 为（轮到走棋者）必败局面集合，$\\mathcal N$ 为必胜局面集合；空分拆属于 $\\mathcal P$。命题：对所有 $a\\ge b\\ge c\\ge d\\ge1$，$[a,b,c,d]\\in\\mathcal P$ 当且仅当 $a$ 为偶数且：若 $d\\ge2$，则 $b,c$ 不全为奇数；若 $d=c=1$，则 $b=1$ 或 $b$ 为偶数；若 $d=1,c=2$，则 $b\\ge3$ 或 $a=2$；若 $d=1,c\\ge3$，则 $b$ 为奇数。各部分大小没有上界。",
+      "title": "四部分 CRIM 必败局面的分类"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-035739-4D1D-ClassificationOfLosingFourPartCRIMPositions",
+  "review_scope": {
+    "boundary_cases": "All parts may be equal (e.g. $[2,2,2,1]\\in\\mathcal P$, $[1,1,1,1]\\in\\mathcal N$); no upper bound on part sizes. The four ranges are disjoint and exhaustive for $d\\ge1$.",
+    "correspondence": {
+      "conclusion": "$[a,b,c,d]\\in\\mathcal P$ iff $a$ is even and: if $d\\ge2$, $b,c$ are not both odd; if $d=c=1$, $b=1$ or $b$ even; if $d=1,c=2$, $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, $b$ odd.",
+      "correspondence": "The game encoding matches the source move set: `crimColDel l j` subtracts one from every row of length ≥ j and drops zeros, which is exactly deletion of column j of the Young diagram with the pieces joined (the source's C_t description), and `crimFollowers` lists every row deletion (`eraseIdx`) and every column 1..λ₁. On positive lists every move removes at least one cell, so `crimLosingAux l.sum l` is fuel-independent and agrees with the normal-play P-set (fuel 0 only reaches `[]`, which is correctly losing). The statement quantifies `1 ≤ d ≤ c ≤ b ≤ a` exactly as 'a≥b≥c≥d≥1', and the right side `Even a ∧ (row d≥2 ∨ row d=c=1 ∨ row d=1,c=2 ∨ row d=1,c≥3)` reproduces the four disjoint table rows verbatim, including the `b=1` and `a=2` boundaries.",
+      "definitions": "CRIM: a position is an integer partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$, $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row (a part) or one column of the Young diagram and joins the remaining pieces; deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows. Normal play: the player with no move loses. $\\mathcal P$ = losing positions (the player to move loses); the empty partition is in $\\mathcal P$. A position is in $\\mathcal P$ iff no follower is in $\\mathcal P$.",
+      "hypotheses": "$a\\ge b\\ge c\\ge d\\ge1$.",
+      "reviewer": "site-review-n3U9kXGQbPLtob3J-Pnc6AKHAD77p3q4gI_e3vTAnDc",
+      "scope": "Original curated target direct-bcc46d8a2725ec7dc86b42a2 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "CRIM: a position is a partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ with $\\lambda_1\\ge\\cdots\\ge\\lambda_r>0$. A move deletes one row or one column of the Young diagram and joins the remaining pieces (deleting column $j$ removes one cell from every row of length $\\ge j$ and discards empty rows). Normal play: the player unable to move loses. $\\mathcal P$ is the set of losing positions (for the player to move), $\\mathcal N$ the winning ones; the empty partition is in $\\mathcal P$. Statement: for all $a\\ge b\\ge c\\ge d\\ge1$, $[a,b,c,d]\\in\\mathcal P$ if and only if $a$ is even and: if $d\\ge2$, then $b,c$ are not both odd; if $d=c=1$, then $b=1$ or $b$ is even; if $d=1,c=2$, then $b\\ge3$ or $a=2$; if $d=1,c\\ge3$, then $b$ is odd. There is no bound on the part sizes."
+    },
+    "dependencies": "Two-part classification (BGK Proposition 10) and corrected three-part criterion (BGK Theorem 11 corrected at $[1,1,1]$, Mehat Corollary 25), both reproved jointly by strong induction on cells with the thirteen-case winning-move table; Sprague–Grundy mex description.",
+    "domains": "$a,b,c,d$ natural numbers.",
+    "nonvacuity": "Source examples: $[2,2,2,1]\\in\\mathcal P$ but $[4,2,2,1]\\in\\mathcal N$; $[6,4,3,2]\\in\\mathcal P$ whereas $[4,3,3,2]\\in\\mathcal N$. Both sides of the iff are realized.",
+    "preparer": "site-publication-806524fdead1855871a961eaf9263d367ea3e546",
+    "reviewer": "site-review-n3U9kXGQbPLtob3J-Pnc6AKHAD77p3q4gI_e3vTAnDc",
+    "source_sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3",
+    "target_digest": "640cda3d7bfe61d817bb11b9c1f776fbb9c1dc0a5eedfcdb53f4237e666b5616"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 56–57, 63–66, 41–42",
+    "path": "README.md",
+    "prior_credit": "First proved by Mehat (2026), Theorem 4; this alternative proof with explicit winning moves is by Haobo Ma and Wenlin Zhang. It builds on BGK (2026) Proposition 10 and Theorem 11 (corrected by Mehat at the partition with three parts equal to one).",
+    "revision": "806524fdead1855871a961eaf9263d367ea3e546",
+    "sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3"
+  },
+  "source_digest": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3",
+  "sources": {
+    "README.md": {
+      "sha256": "b8d70adc9e8c8dd10297e714512869532d30b086d563a08b76b42244ae4031f3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- CRIM (note.tex, Section 1): a position is a partition, encoded as a list of\n-- positive parts in nonincreasing order. A move deletes one row (a part) or one\n-- column of the Young diagram and joins the remaining pieces.\n\n-- Deletion of column `j` (1-indexed) of the Young diagram: every row of length\n-- at least `j` loses one cell; rows that become empty are discarded.\ndef crimColDel (l : List ℕ) (j : ℕ) : List ℕ :=\n  (l.map fun x => if j ≤ x then x - 1 else x).filter (fun x => x ≠ 0)\n\n-- All followers: delete row `i` (for each row), or delete column `j`\n-- for each column `1 ≤ j ≤ λ₁` (here `λ₁ = l.foldr max 0`).\ndef crimFollowers (l : List ℕ) : List (List ℕ) :=\n  ((List.range l.length).map fun i => l.eraseIdx i) ++\n  ((List.range' 1 (l.foldr max 0)).map fun j => crimColDel l j)\n\n-- Normal-play losing positions, by recursion with a fuel bound. Every move\n-- removes at least one cell, so fuel `l.sum` (the number of cells) suffices\n-- and the value does not depend on the fuel once it is at least `l.sum`.\ndef crimLosingAux : ℕ → List ℕ → Prop\n  | 0, _ => True\n  | n + 1, l => ∀ m ∈ crimFollowers l, ¬ crimLosingAux n m\n\n-- `l ∈ 𝒫` (the player to move loses).\ndef crimLosing (l : List ℕ) : Prop := crimLosingAux l.sum l\n\n-- Theorem 1 (Mehat (2026), Theorem 4), reproved in note.tex.\ndef wishpool_target_prop : Prop :=\n  ∀ a b c d : ℕ, 1 ≤ d → d ≤ c → c ≤ b → b ≤ a →\n    (crimLosing [a, b, c, d] ↔\n      Even a ∧\n        ((2 ≤ d ∧ ¬ (Odd b ∧ Odd c)) ∨\n         (d = 1 ∧ c = 1 ∧ (b = 1 ∨ Even b)) ∨\n         (d = 1 ∧ c = 2 ∧ (3 ≤ b ∨ a = 2)) ∨\n         (d = 1 ∧ 3 ≤ c ∧ Odd b)))\n",
+    "state": "preparing",
+    "target_digest": "640cda3d7bfe61d817bb11b9c1f776fbb9c1dc0a5eedfcdb53f4237e666b5616"
+  },
+  "target_id": "proposition"
+}
