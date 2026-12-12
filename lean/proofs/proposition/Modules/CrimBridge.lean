@@ -2,8 +2,6 @@ import Target
 
 namespace CrimBridge
 
-set_option maxHeartbeats 1500000
-set_option linter.unusedSimpArgs false
 
 /-- The positive rows of a nonincreasing quadruple. -/
 private def p4 (a b c d : ℕ) : List ℕ :=
@@ -186,125 +184,155 @@ private theorem no_candidate_move {a b c d e f g h : ℕ}
     obtain ⟨hlegal, rfl, rfl, rfl, rfl⟩ := hm <;>
     unfold Candidate Four at * <;> omega
 
+private def HasCandidateMove (a b c d : ℕ) : Prop :=
+  ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h
+
+private theorem row₁ {a b c d : ℕ} (ha : 0 < a) (h : Candidate b c d 0) :
+    HasCandidateMove a b c d :=
+  ⟨b, c, d, 0, Or.inl ⟨ha, rfl⟩, h⟩
+
+private theorem row₂ {a b c d : ℕ} (hb : 0 < b) (h : Candidate a c d 0) :
+    HasCandidateMove a b c d :=
+  ⟨a, c, d, 0, Or.inr (Or.inl ⟨hb, rfl⟩), h⟩
+
+private theorem row₄ {a b c d : ℕ} (hd : 0 < d) (h : Candidate a b c 0) :
+    HasCandidateMove a b c d :=
+  ⟨a, b, c, 0, Or.inr (Or.inr (Or.inr (Or.inl ⟨hd, rfl⟩))), h⟩
+
+private theorem col₁ {a b c d : ℕ} (hgap : b < a) (h : Candidate (a - 1) b c d) :
+    HasCandidateMove a b c d :=
+  ⟨a - 1, b, c, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩)))), h⟩
+
+private theorem col₂ {a b c d : ℕ} (hgap : c < b) (h : Candidate (a - 1) (b - 1) c d) :
+    HasCandidateMove a b c d :=
+  ⟨a - 1, b - 1, c, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩))))), h⟩
+
+private theorem col₃ {a b c d : ℕ} (hgap : d < c) (h : Candidate (a - 1) (b - 1) (c - 1) d) :
+    HasCandidateMove a b c d :=
+  ⟨a - 1, b - 1, c - 1, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩)))))), h⟩
+
+private theorem col₄ {a b c d : ℕ} (hd : 0 < d) (h : Candidate (a - 1) (b - 1) (c - 1) (d - 1)) :
+    HasCandidateMove a b c d :=
+  ⟨a - 1, b - 1, c - 1, d - 1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (⟨hd, rfl⟩))))))), h⟩
+
+private theorem candidate_two {a b : ℕ} (hb : 0 < b) (ha : a % 2 = 0) :
+    Candidate a b 0 0 :=
+  Or.inr (Or.inl ⟨hb, rfl, ha⟩)
+
+private theorem candidate_three {a b c : ℕ} (hc : 0 < c) (ha : 1 < a)
+    (hao : a % 2 = 1) (hbo : b % 2 = 1) (hlast : 1 < c ∨ b = 1) :
+    Candidate a b c 0 :=
+  Or.inr (Or.inr (Or.inl ⟨hc, rfl, ha, hao, hbo, hlast⟩))
+
+private theorem candidate_four {a b c d : ℕ} (hd : 0 < d) (h : Four a b c d) :
+    Candidate a b c d :=
+  Or.inr (Or.inr (Or.inr ⟨hd, h⟩))
+
+private theorem move_at_most_two {a b : ℕ} (hba : b ≤ a) (hcand : ¬ Candidate a b 0 0) :
+    HasCandidateMove a b 0 0 := by
+  have ha : 0 < a := by
+    by_contra hn
+    exact hcand (Or.inl (by omega))
+  by_cases hb : b = 0
+  · subst b
+    exact row₁ ha (Or.inl rfl)
+  have hao : a % 2 = 1 := by
+    by_contra hn
+    exact hcand (candidate_two (by omega) (by omega))
+  by_cases ha1 : a = 1
+  · exact col₂ (by omega) (Or.inl (by omega))
+  by_cases hab : b < a
+  · exact col₁ hab (candidate_two (by omega) (by omega))
+  · exact col₂ (by omega) (candidate_two (by omega) (by omega))
+
+private theorem move_three {a b c : ℕ} (hba : b ≤ a) (hcb : c ≤ b) (hc : 0 < c)
+    (hcand : ¬ Candidate a b c 0) : HasCandidateMove a b c 0 := by
+  by_cases ha : a % 2 = 0
+  · exact row₂ (by omega) (candidate_two hc ha)
+  by_cases hb : b % 2 = 0
+  · exact row₁ (by omega) (candidate_two hc hb)
+  by_cases ha1 : a = 1
+  · exact col₃ hc (Or.inl (by omega))
+  have hlast : ¬ (1 < c ∨ b = 1) := fun hh =>
+    hcand (candidate_three hc (by omega) (by omega) (by omega) hh)
+  have hc1 : c = 1 := by omega
+  subst c
+  exact col₃ (by omega) (candidate_two (by omega) (by omega))
+
+private theorem move_four_even {a b c d : ℕ} (hba : b ≤ a) (hcb : c ≤ b)
+    (hdc : d ≤ c) (hd : 0 < d) (ha : a % 2 = 0) (hcand : ¬ Candidate a b c d) :
+    HasCandidateMove a b c d := by
+  by_cases hdd : 1 < d
+  · have hpar : b % 2 = 1 ∧ c % 2 = 1 := by
+      by_contra hn
+      exact hcand (candidate_four hd ⟨ha, Or.inl ⟨by omega, hn⟩⟩)
+    exact row₁ (by omega) (candidate_three hd (by omega) hpar.1 hpar.2 (Or.inl hdd))
+  have hd1 : d = 1 := by omega
+  subst d
+  by_cases hc : c = 1
+  · have hlast : ¬ (b = 1 ∨ b % 2 = 0) := fun hh =>
+      hcand (candidate_four (by omega) ⟨ha, Or.inr (Or.inl ⟨rfl, hc, hh⟩)⟩)
+    exact row₁ (by omega) (candidate_three (by omega) (by omega) (by omega) (by omega)
+      (Or.inr hc))
+  have hbo : b % 2 = 0 := by
+    by_contra hb
+    apply hcand
+    refine candidate_four (by omega) ⟨ha, ?_⟩
+    by_cases hc2 : c = 2
+    · exact Or.inr (Or.inr (Or.inl ⟨rfl, hc2, Or.inl (by omega)⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨rfl, by omega, by omega⟩))
+  have hlast : 1 < c - 1 ∨ b - 1 = 1 := by
+    by_contra hn
+    exact hcand (candidate_four (by omega)
+      ⟨ha, Or.inr (Or.inr (Or.inl ⟨rfl, by omega, Or.inl (by omega)⟩))⟩)
+  have ha2 : 2 < a := by
+    by_contra hn
+    exact hcand (candidate_four (by omega)
+      ⟨ha, Or.inr (Or.inr (Or.inl ⟨rfl, by omega, Or.inr (by omega)⟩))⟩)
+  exact col₄ (by omega) (candidate_three (by omega) (by omega) (by omega) (by omega) hlast)
+
+private theorem move_four_odd {a b c d : ℕ} (hba : b ≤ a) (hcb : c ≤ b)
+    (hdc : d ≤ c) (hd : 0 < d) (ha : a % 2 = 1) : HasCandidateMove a b c d := by
+  by_cases ha1 : a = 1
+  · exact col₄ hd (Or.inl (by omega))
+  by_cases hc : c = 1
+  · have hd1 : d = 1 := by omega
+    by_cases hb : b = 1
+    · exact col₁ (by omega)
+        (candidate_four hd ⟨by omega, Or.inr (Or.inl ⟨hd1, hc, Or.inl hb⟩)⟩)
+    · exact row₂ (by omega) (candidate_three hd (by omega) ha (by omega) (Or.inr hc))
+  by_cases hb : b % 2 = 1
+  · exact row₄ hd (candidate_three (by omega) (by omega) ha hb (Or.inl (by omega)))
+  by_cases hdd : 1 < d
+  · by_cases hcodd : c % 2 = 1
+    · exact row₂ (by omega) (candidate_three hd (by omega) ha hcodd (Or.inl hdd))
+    · exact col₁ (by omega) (candidate_four hd ⟨by omega, Or.inl ⟨hdd, by omega⟩⟩)
+  have hd1 : d = 1 := by omega
+  by_cases hcodd : c % 2 = 1
+  · exact col₂ (by omega) (candidate_four hd
+      ⟨by omega, Or.inr (Or.inr (Or.inr ⟨hd1, by omega, by omega⟩))⟩)
+  by_cases hc2 : c = 2
+  · by_cases hb2 : b = 2
+    · exact col₃ (by omega) (candidate_four hd
+        ⟨by omega, Or.inr (Or.inl ⟨hd1, by omega, Or.inl (by omega)⟩)⟩)
+    · exact col₁ (by omega) (candidate_four hd
+        ⟨by omega, Or.inr (Or.inr (Or.inl ⟨hd1, hc2, Or.inl (by omega)⟩))⟩)
+  · exact col₃ (by omega) (candidate_four hd
+      ⟨by omega, Or.inr (Or.inr (Or.inr ⟨hd1, by omega, by omega⟩))⟩)
+
 /-- The winning moves from Ma and Zhang’s manuscript, grouped by row count. -/
 private theorem has_candidate_move {a b c d : ℕ}
     (hba : b ≤ a) (hcb : c ≤ b) (hdc : d ≤ c) (hcand : ¬ Candidate a b c d) :
-    ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h := by
-  have row₁ (ha : 0 < a) (h : Candidate b c d 0) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨b, c, d, 0, Or.inl ⟨ha, rfl⟩, h⟩
-  have row₂ (hb : 0 < b) (h : Candidate a c d 0) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a, c, d, 0, Or.inr (Or.inl ⟨hb, rfl⟩), h⟩
-  have row₄ (hd : 0 < d) (h : Candidate a b c 0) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a, b, c, 0, Or.inr (Or.inr (Or.inr (Or.inl ⟨hd, rfl⟩))), h⟩
-  have col₁ (hgap : b < a) (h : Candidate (a - 1) b c d) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a - 1, b, c, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩)))), h⟩
-  have col₂ (hgap : c < b) (h : Candidate (a - 1) (b - 1) c d) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a - 1, b - 1, c, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩))))), h⟩
-  have col₃ (hgap : d < c) (h : Candidate (a - 1) (b - 1) (c - 1) d) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a - 1, b - 1, c - 1, d, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hgap, rfl⟩)))))), h⟩
-  have col₄ (hd : 0 < d) (h : Candidate (a - 1) (b - 1) (c - 1) (d - 1)) :
-      ∃ e f g h, Next a b c d e f g h ∧ Candidate e f g h :=
-    ⟨a - 1, b - 1, c - 1, d - 1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (⟨hd, rfl⟩))))))), h⟩
+    HasCandidateMove a b c d := by
   by_cases hd : d = 0
-  · by_cases hc : c = 0
-    · by_cases hb : b = 0
-      · refine row₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-      · by_cases ha : a = 1
-        · exact col₂ (by omega) (Or.inl (by omega))
-        · by_cases hab : b < a
-          · refine col₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-          · refine col₂ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-    · by_cases ha : a % 2 = 0
-      · refine row₂ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-      · by_cases hb : b % 2 = 0
-        · refine row₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-        · refine col₃ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
+  · subst d
+    by_cases hc : c = 0
+    · subst c
+      exact move_at_most_two hba hcand
+    · exact move_three hba hcb (by omega) hcand
   · by_cases ha : a % 2 = 0
-    · by_cases hdd : 1 < d
-      · have hpar : b % 2 = 1 ∧ c % 2 = 1 := by
-          by_contra hn
-          exact hcand (Or.inr (Or.inr (Or.inr ⟨by omega, ha, Or.inl ⟨by omega, hn⟩⟩)))
-        exact row₁ (by omega)
-          (Or.inr (Or.inr (Or.inl ⟨by omega, rfl, by omega, hpar.1, hpar.2, Or.inl hdd⟩)))
-      · by_cases hc : c = 1
-        · refine row₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-        · refine col₄ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-    · by_cases ha1 : a = 1
-      · exact col₄ (by omega) (Or.inl (by omega))
-      · by_cases hc : c = 1
-        · by_cases hb : b = 1
-          · have hd1 : d = 1 := by omega
-            exact col₁ (by omega)
-              (Or.inr (Or.inr (Or.inr ⟨by omega, by omega,
-                Or.inr (Or.inl ⟨hd1, hc, Or.inl hb⟩)⟩)))
-          · refine row₂ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-        · by_cases hb : b % 2 = 1
-          · refine row₄ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-          · by_cases hdd : 1 < d
-            · by_cases hcodd : c % 2 = 1
-              · refine row₂ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-              · refine col₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-            · by_cases hcodd : c % 2 = 1
-              · refine col₂ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-              · by_cases hc2 : c = 2
-                · by_cases hb2 : b = 2
-                  · have hd1 : d = 1 := by omega
-                    exact col₃ (by omega)
-                      (Or.inr (Or.inr (Or.inr ⟨by omega, by omega,
-                        Or.inr (Or.inl ⟨hd1, by omega, Or.inl (by omega)⟩)⟩)))
-                  · refine col₁ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
-                · refine col₃ ?_ ?_ <;> clear row₁ row₂ row₄ col₁ col₂ col₃ col₄ <;>
-          simp_all only [Candidate, Four, Nat.not_lt_zero, Nat.zero_sub, Nat.sub_zero,
-            Nat.zero_mod, zero_ne_one, false_and, or_false, and_true, true_and,
-            or_true, false_or, not_true_eq_false, not_false_eq_true] <;> omega
+    · exact move_four_even hba hcb hdc (by omega) ha hcand
+    · exact move_four_odd hba hcb hdc (by omega) (by omega)
 
 private theorem aux_iff (fuel a b c d : ℕ) (hba : b ≤ a) (hcb : c ≤ b) (hdc : d ≤ c)
     (hsum : a + b + c + d ≤ fuel) :
