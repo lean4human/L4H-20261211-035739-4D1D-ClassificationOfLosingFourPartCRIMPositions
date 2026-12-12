@@ -359,8 +359,14 @@ private theorem losing_iff (a b c d : ℕ) (hba : b ≤ a) (hcb : c ≤ b) (hdc 
   rw [crimLosing, sum_p4]
   exact aux_iff _ _ _ _ _ hba hcb hdc le_rfl
 
-theorem four_part : wishpool_target_prop := by
-  intro a b c d hd hdc hcb hba
+theorem four_part (a b c d : ℕ) (hd : 1 ≤ d) (hdc : d ≤ c)
+    (hcb : c ≤ b) (hba : b ≤ a) :
+    crimLosing [a, b, c, d] ↔
+      Even a ∧
+        ((2 ≤ d ∧ ¬ (Odd b ∧ Odd c)) ∨
+         (d = 1 ∧ c = 1 ∧ (b = 1 ∨ Even b)) ∨
+         (d = 1 ∧ c = 2 ∧ (3 ≤ b ∨ a = 2)) ∨
+         (d = 1 ∧ 3 ≤ c ∧ Odd b)) := by
   have hp : p4 a b c d = [a, b, c, d] := by
     simp [p4, show a ≠ 0 by omega, show b ≠ 0 by omega,
       show c ≠ 0 by omega, show d ≠ 0 by omega]
